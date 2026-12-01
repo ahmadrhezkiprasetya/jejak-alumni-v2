@@ -7,7 +7,7 @@ use App\Models\User;
 use Illuminate\Database\Seeder;
 
 //seeder //testimoni
-// mengisi 10 testimoni alumni (7 approved, 2 pending, 1 rejected)
+// mengisi 10 testimoni alumni
 class TestimonialSeeder extends Seeder
 {
     public function run(): void
