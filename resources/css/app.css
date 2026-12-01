@@ -1,0 +1,553 @@
+@import "tailwindcss";
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../views/**/*.blade.php';
+@source '../js/**/*.js';
+
+@theme {
+    --color-cream: #f8fafc;
+    --color-ink: #1e293b;
+    --color-tomato: #fee2e2;
+    --color-lemon: #fef3c7;
+    --color-cobalt: #2563eb;
+    --color-mint: #dcfce7;
+    --color-bubblegum: #ede9fe;
+    --color-nm-bg: #f8fafc;
+    --color-nm-surface: #ffffff;
+    --color-nm-text: #1e293b;
+    --color-nm-soft: #475569;
+    --color-nm-muted: #64748b;
+    --color-nm-primary: #2563eb;
+    --color-nm-teal: #0d9488;
+    --color-nm-success: #16a34a;
+    --color-nm-warning: #d97706;
+    --color-nm-danger: #dc2626;
+
+    --font-display: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+    --font-body: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+    --font-mono: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+}
+
+:root {
+    --nm-bg: #f8fafc;
+    --nm-surface: #ffffff;
+    --nm-border: #e2e8f0;
+    --nm-border-strong: #cbd5e1;
+
+    --nm-text: #1e293b;
+    --nm-text-soft: #475569;
+    --nm-text-muted: #64748b;
+    --nm-primary: #2563eb;
+    --nm-primary-hover: #1d4ed8;
+    --nm-primary-soft: rgba(37, 99, 235, 0.14);
+    --nm-success: #16a34a;
+    --nm-success-bg: #dcfce7;
+    --nm-warning: #d97706;
+    --nm-warning-bg: #fef3c7;
+    --nm-danger: #dc2626;
+    --nm-danger-bg: #fee2e2;
+    --nm-teal: #0d9488;
+    --nm-teal-bg: #ccfbf1;
+
+    --nm-radius-sm: 8px;
+    --nm-radius: 12px;
+    --nm-radius-lg: 16px;
+    --nm-radius-pill: 999px;
+    --nm-font: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        background-color: var(--nm-bg);
+        color: var(--nm-text-soft);
+        font-family: var(--nm-font);
+    }
+
+    body {
+        background-color: var(--nm-bg);
+        color: var(--nm-text-soft);
+        font-family: var(--nm-font);
+        font-size: 15px;
+        line-height: 1.65;
+        overflow-x: hidden;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+        font-family: var(--nm-font);
+        color: var(--nm-text);
+        letter-spacing: -0.02em;
+    }
+
+    h1,
+    h2 {
+        line-height: 1.15;
+    }
+
+    [data-hero-title] [data-word],
+    [data-hero-title] .hero-word {
+        display: inline-block;
+    }
+
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+        outline: 2px solid var(--nm-primary);
+        outline-offset: 2px;
+    }
+}
+
+@layer components {
+    .nm-surface {
+        background-color: var(--nm-surface);
+    }
+
+    .nm-card {
+        background-color: var(--nm-surface);
+        border: 1px solid var(--nm-border);
+        border-radius: var(--nm-radius);
+    }
+
+    .nm-card-sm {
+        background-color: var(--nm-surface);
+        border: 1px solid var(--nm-border);
+        border-radius: 10px;
+    }
+
+    .nm-card-lg {
+        background-color: var(--nm-surface);
+        border: 1px solid var(--nm-border);
+        border-radius: var(--nm-radius-lg);
+    }
+
+    .nm-card-interactive:hover {
+        border-color: var(--nm-border-strong);
+    }
+
+    .nm-inset,
+    .nm-inset-sm {
+        background-color: #f1f5f9;
+        border: 1px solid var(--nm-border);
+        border-radius: var(--nm-radius-sm);
+    }
+
+    .nm-icon-box {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #f8fafc;
+        border: 1px solid var(--nm-border);
+    }
+
+    .nm-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        border-radius: 10px;
+        font-weight: 600;
+        border: 1px solid transparent;
+        cursor: pointer;
+        transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+    }
+
+    .nm-btn:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+    }
+
+    .nm-btn-primary {
+        background-color: var(--nm-primary);
+        color: #ffffff;
+    }
+
+    .nm-btn-primary:hover:not(:disabled) {
+        background-color: var(--nm-primary-hover);
+    }
+
+    .nm-btn-secondary {
+        background-color: #ffffff;
+        color: var(--nm-text);
+        border-color: var(--nm-border-strong);
+    }
+
+    .nm-btn-secondary:hover:not(:disabled) {
+        background-color: #f8fafc;
+        color: var(--nm-primary);
+    }
+
+    .nm-btn-success {
+        background-color: var(--nm-success-bg);
+        color: #166534;
+        border-color: #bbf7d0;
+    }
+
+    .nm-btn-warning {
+        background-color: var(--nm-warning-bg);
+        color: #92400e;
+        border-color: #fde68a;
+    }
+
+    .nm-btn-danger {
+        background-color: var(--nm-danger-bg);
+        color: #991b1b;
+        border-color: #fecaca;
+    }
+
+    .nm-btn-ghost {
+        background-color: transparent;
+        color: var(--nm-text-soft);
+    }
+
+    .nm-btn-ghost:hover:not(:disabled) {
+        background-color: #f1f5f9;
+        color: var(--nm-primary);
+    }
+
+    .nm-input {
+        width: 100%;
+        background-color: #ffffff;
+        color: var(--nm-text);
+        border-radius: 10px;
+        border: 1px solid var(--nm-border-strong);
+        padding: 0.6rem 0.85rem;
+        font-size: 0.9375rem;
+    }
+
+    .nm-input::placeholder {
+        color: #94a3b8;
+    }
+
+    .nm-input:focus {
+        outline: none;
+        border-color: var(--nm-primary);
+    }
+
+    .nm-input-error {
+        border-color: var(--nm-danger);
+    }
+
+    .nm-checkbox {
+        appearance: none;
+        -webkit-appearance: none;
+        width: 1.15rem;
+        height: 1.15rem;
+        border-radius: 5px;
+        background-color: #ffffff;
+        border: 1px solid var(--nm-border-strong);
+        display: inline-grid;
+        place-content: center;
+        cursor: pointer;
+    }
+
+    .nm-checkbox:checked {
+        background-color: var(--nm-primary);
+        border-color: var(--nm-primary);
+    }
+
+    .nm-checkbox:checked::before {
+        content: "";
+        width: 0.65rem;
+        height: 0.65rem;
+        background-color: #ffffff;
+        clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+    }
+
+    .nm-tab-wrap {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        padding: 0.25rem;
+        border-radius: 10px;
+        background-color: #f1f5f9;
+        border: 1px solid var(--nm-border);
+    }
+
+    .nm-tab-active {
+        background-color: #ffffff;
+        color: var(--nm-primary);
+        border: 1px solid var(--nm-border);
+        font-weight: 700;
+    }
+
+    .nm-badge,
+    .sticker,
+    .stamp {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        padding: 0.18rem 0.55rem;
+        border-radius: 6px;
+        border: 1px solid transparent;
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+        line-height: 1.35;
+    }
+
+    .stamp {
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+    }
+
+    .nm-badge-success {
+        background: #ecfdf5;
+        color: #047857;
+        border-color: #a7f3d0;
+    }
+
+    .nm-badge-warning {
+        background: #fffbeb;
+        color: #b45309;
+        border-color: #fde68a;
+    }
+
+    .nm-badge-danger {
+        background: #fef2f2;
+        color: #b91c1c;
+        border-color: #fecaca;
+    }
+
+    .nm-badge-primary {
+        background: #eff6ff;
+        color: #1d4ed8;
+        border-color: #bfdbfe;
+    }
+
+    .nm-badge-teal {
+        background: #f0fdfa;
+        color: #0f766e;
+        border-color: #99f6e4;
+    }
+
+    .nm-badge-neutral {
+        background: #f1f5f9;
+        color: #475569;
+        border-color: #e2e8f0;
+    }
+
+    .hard,
+    .hard-box {
+        background-color: var(--nm-surface);
+        border: 1px solid var(--nm-border);
+        border-radius: var(--nm-radius);
+    }
+
+    .polaroid {
+        background-color: var(--nm-surface);
+        border: 1px solid var(--nm-border);
+        border-radius: 14px;
+        padding: 0.85rem 0.85rem 1.1rem 0.85rem;
+    }
+
+    .polaroid-compact {
+        border-radius: 12px;
+        padding: 0.6rem 0.6rem 0.8rem 0.6rem;
+    }
+
+    .num-outline {
+        font-family: var(--nm-font);
+        color: var(--nm-primary);
+        font-weight: 800;
+    }
+
+    .ticket-card {
+        position: relative;
+        background-color: var(--nm-surface);
+        border: 1px solid var(--nm-border);
+        border-radius: 14px;
+    }
+
+    .ticket-punch-top,
+    .ticket-punch-bottom {
+        display: none;
+    }
+}
+
+/* tabel DataTables polos */
+.datatable-wrapper {
+    font-family: var(--nm-font);
+    color: var(--nm-text-soft);
+}
+
+.datatable-top,
+.datatable-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.85rem 1.25rem;
+    border-bottom: 1px solid var(--nm-border);
+}
+
+.datatable-bottom {
+    border-bottom: 0;
+    border-top: 1px solid var(--nm-border);
+}
+
+.datatable-selector,
+.datatable-input {
+    border: 1px solid var(--nm-border-strong);
+    background-color: #ffffff;
+    color: var(--nm-text);
+    padding: 0.45rem 0.8rem;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    min-height: 38px;
+}
+
+.datatable-selector:focus,
+.datatable-input:focus {
+    outline: none;
+    border-color: var(--nm-primary);
+}
+
+.datatable-info {
+    font-size: 0.75rem;
+    color: var(--nm-text-muted);
+}
+
+.datatable-pagination-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.datatable-pagination-list-item-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 34px;
+    height: 34px;
+    padding: 0 0.7rem;
+    border: 1px solid var(--nm-border);
+    background-color: #ffffff;
+    color: var(--nm-text-soft);
+    font-size: 0.8rem;
+    font-weight: 600;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.datatable-pagination-list-item.datatable-active .datatable-pagination-list-item-link {
+    background-color: var(--nm-primary);
+    border-color: var(--nm-primary);
+    color: #ffffff;
+}
+
+.datatable-pagination-list-item.datatable-disabled .datatable-pagination-list-item-link {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.datatable-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.datatable-table thead th {
+    background-color: #f8fafc;
+    color: var(--nm-text-muted);
+    border-bottom: 1px solid var(--nm-border);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    text-align: left;
+    padding: 0.85rem 1rem;
+}
+
+.datatable-table tbody td {
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid var(--nm-border);
+    vertical-align: middle;
+}
+
+.datatable-table tbody tr:hover {
+    background-color: #f8fafc;
+}
+
+.datatable-sorter {
+    position: relative;
+    display: inline-block;
+    width: 100%;
+    padding-right: 1.25rem;
+    text-align: left;
+    background: transparent;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+/* pagination bawaan Laravel */
+nav[aria-label="Pagination Navigation"] p {
+    color: var(--nm-text-soft);
+    font-size: 0.85rem;
+}
+
+nav[aria-label="Pagination Navigation"] p span {
+    color: var(--nm-text);
+    font-weight: 700;
+}
+
+nav[aria-label="Pagination Navigation"] span.inline-flex.shadow-sm {
+    box-shadow: none !important;
+    gap: 0.35rem;
+    align-items: center;
+}
+
+nav[aria-label="Pagination Navigation"] a,
+nav[aria-label="Pagination Navigation"] span[aria-current="page"]>span,
+nav[aria-label="Pagination Navigation"] span[aria-disabled="true"]>span,
+nav[aria-label="Pagination Navigation"] .sm\:hidden>span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.2rem;
+    height: 2.2rem;
+    padding: 0 0.7rem;
+    margin-left: 0 !important;
+    border: 1px solid var(--nm-border) !important;
+    border-radius: 8px !important;
+    background-color: #ffffff !important;
+    color: var(--nm-text-soft) !important;
+    font-weight: 600;
+    font-size: 0.8125rem;
+}
+
+nav[aria-label="Pagination Navigation"] a:hover {
+    color: var(--nm-primary) !important;
+    border-color: var(--nm-primary) !important;
+}
+
+nav[aria-label="Pagination Navigation"] span[aria-current="page"]>span {
+    background-color: var(--nm-primary) !important;
+    border-color: var(--nm-primary) !important;
+    color: #ffffff !important;
+}
+
+nav[aria-label="Pagination Navigation"] span[aria-disabled="true"]>span,
+nav[aria-label="Pagination Navigation"] .sm\:hidden>span {
+    opacity: 0.45;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
