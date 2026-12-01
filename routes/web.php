@@ -6,96 +6,110 @@ use App\Http\Controllers\Admin\EventController as AdminEventController;
 use App\Http\Controllers\Admin\JobController as AdminJobController;
 use App\Http\Controllers\Admin\JurusanController as AdminJurusanController;
 use App\Http\Controllers\Admin\TestimonialController as AdminTestimonialController;
-use App\Http\Controllers\Admin\VerificationController as AdminVerificationController;
-use App\Http\Controllers\AlumniStatusController;
-use App\Http\Controllers\CareerHistoryController;
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DirectoryController;
 use App\Http\Controllers\EventController;
-use App\Http\Controllers\EventRegistrationController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\JobController;
-use App\Http\Controllers\LoginController;
-use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\TestimonialController;
-use App\Http\Controllers\TicketController;
 use Illuminate\Support\Facades\Route;
 
-//beranda
+//beranda 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
-//daftar //register //login //akun
-Route::middleware('guest')->group(function () {
-    Route::get('/register', [RegisterController::class, 'show'])->name('register');
-    Route::post('/register', [RegisterController::class, 'store'])->name('register.store');
-    Route::get('/login', [LoginController::class, 'show'])->name('login');
-    Route::post('/login', [LoginController::class, 'authenticate'])->name('login.authenticate');
+ //daftar //register //login //logout //password //akun 
+Route::controller(AuthController::class)->group(function () {
+    Route::middleware('guest')->group(function () {
+        Route::get('/register', 'showRegister')->name('register');
+        Route::post('/register', 'register')->name('register.store');
+        Route::get('/login', 'showLogin')->name('login');
+        Route::post('/login', 'login')->name('login.authenticate');
+    });
+
+    Route::middleware('auth')->group(function () {
+        Route::post('/logout', 'logout')->name('logout');
+        Route::get('/ubah-password', 'editPassword')->name('password.edit');
+        Route::put('/ubah-password', 'updatePassword')->name('password.update');
+    });
 });
 
-//logout //password //akun
-Route::middleware('auth')->group(function () {
-    Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
-    Route::get('/ubah-password', [PasswordController::class, 'edit'])->name('password.edit');
-    Route::put('/ubah-password', [PasswordController::class, 'update'])->name('password.update');
+ //profil //verifikasi //karier //akun 
+Route::middleware(['auth', 'role:alumni'])->controller(ProfileController::class)->group(function () {
+    Route::get('/menunggu-verifikasi', 'status')->name('alumni.status');
+    Route::get('/profil', 'edit')->name('profile.edit');
+    Route::put('/profil', 'update')->name('profile.update');
+
+    Route::middleware('alumni.verified')->group(function () {
+        Route::get('/profil/karier/create', 'createCareer')->name('career.create');
+        Route::post('/profil/karier', 'storeCareer')->name('career.store');
+        Route::get('/profil/karier/{career}/edit', 'editCareer')->name('career.edit');
+        Route::match(['put', 'patch'], '/profil/karier/{career}', 'updateCareer')->name('career.update');
+        Route::delete('/profil/karier/{career}', 'destroyCareer')->name('career.destroy');
+    });
 });
 
-//profil //verifikasi //akun
-Route::middleware(['auth', 'role:alumni'])->group(function () {
-    Route::get('/menunggu-verifikasi', [AlumniStatusController::class, 'index'])->name('alumni.status');
-    Route::get('/profil', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::put('/profil', [ProfileController::class, 'update'])->name('profile.update');
-});
-
-//karier //event //tiket //testimoni //lowongan
+ //event //tiket //qrcode //testimoni //lowongan 
 Route::middleware(['auth', 'role:alumni', 'alumni.verified'])->group(function () {
-    Route::resource('/profil/karier', CareerHistoryController::class)
-        ->names('career')
-        ->parameters(['karier' => 'career'])
-        ->except(['index', 'show']);
+    Route::controller(EventController::class)->group(function () {
+        Route::get('/event', 'index')->name('events.index');
+        Route::get('/event/{event:slug}', 'show')->name('events.show');
+        Route::post('/event/{event}/daftar', 'register')->name('events.register');
+        Route::delete('/event/{event}/daftar', 'cancel')->name('events.cancel');
+        Route::get('/tiket/{registration}', 'ticket')->name('tickets.show');
+    });
 
-    Route::get('/event', [EventController::class, 'index'])->name('events.index');
-    Route::get('/event/{event:slug}', [EventController::class, 'show'])->name('events.show');
-    Route::post('/event/{event}/daftar', [EventRegistrationController::class, 'store'])->name('events.register');
-    Route::delete('/event/{event}/daftar', [EventRegistrationController::class, 'destroy'])->name('events.cancel');
-    Route::get('/tiket/{registration}', [TicketController::class, 'show'])->name('tickets.show');
+    Route::controller(TestimonialController::class)->group(function () {
+        Route::get('/testimoni', 'index')->name('testimonials.index');
+        Route::get('/testimoni/buat', 'index')->name('testimonials.create');
+        Route::post('/testimoni/buat', 'store')->name('testimonials.store');
+    });
 
-    Route::get('/testimoni', [TestimonialController::class, 'index'])->name('testimonials.index');
-    Route::get('/testimoni/buat', [TestimonialController::class, 'index'])->name('testimonials.create');
-    Route::post('/testimoni/buat', [TestimonialController::class, 'store'])->name('testimonials.store');
-
-    Route::get('/lowongan', [JobController::class, 'index'])->name('jobs.index');
-    Route::get('/lowongan/{job}', [JobController::class, 'show'])->name('jobs.show');
+    Route::controller(JobController::class)->group(function () {
+        Route::get('/lowongan', 'index')->name('jobs.index');
+        Route::get('/lowongan/{job}', 'show')->name('jobs.show');
+    });
 });
 
-//direktori
-Route::middleware(['auth', 'role:alumni,admin', 'alumni.verified'])->group(function () {
-    Route::get('/direktori', [DirectoryController::class, 'index'])->name('directory.index');
-    Route::get('/direktori/{profile}', [DirectoryController::class, 'show'])->name('directory.show');
+// //direktori 
+Route::middleware(['auth', 'role:alumni,admin', 'alumni.verified'])->controller(DirectoryController::class)->group(function () {
+    Route::get('/direktori', 'index')->name('directory.index');
+    Route::get('/direktori/{profile}', 'show')->name('directory.show');
 });
 
-//admin
+// //admin
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    // //dashboard //chart
     Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
 
-    Route::get('/verifikasi', [AdminVerificationController::class, 'index'])->name('verifikasi.index');
-    Route::post('/verifikasi/{profile}/setuju', [AdminVerificationController::class, 'approve'])->name('verifikasi.approve');
-    Route::post('/verifikasi/{profile}/tolak', [AdminVerificationController::class, 'reject'])->name('verifikasi.reject');
+    // //verifikasi //export //search
+    Route::controller(AdminAlumniController::class)->group(function () {
+        Route::get('/verifikasi', 'verificationIndex')->name('verifikasi.index');
+        Route::post('/verifikasi/{profile}/setuju', 'approve')->name('verifikasi.approve');
+        Route::post('/verifikasi/{profile}/tolak', 'reject')->name('verifikasi.reject');
+        Route::get('/alumni', 'index')->name('alumni.index');
+        Route::get('/alumni/export/excel', 'exportExcel')->name('alumni.export.excel');
+        Route::get('/alumni/export/pdf', 'exportPdf')->name('alumni.export.pdf');
+    });
 
+    // //jurusan
     Route::resource('/jurusan', AdminJurusanController::class)->except(['show']);
 
-    Route::get('/alumni', [AdminAlumniController::class, 'index'])->name('alumni.index');
-    Route::get('/alumni/export/excel', [AdminAlumniController::class, 'exportExcel'])->name('alumni.export.excel');
-    Route::get('/alumni/export/pdf', [AdminAlumniController::class, 'exportPdf'])->name('alumni.export.pdf');
-
+    // //event //checkin //qrcode
     Route::resource('/event', AdminEventController::class);
-    Route::patch('/event/{event}/peserta/{registration}', [AdminEventController::class, 'updateAttendance'])->name('event.peserta.status');
-    Route::get('/event/{event}/peserta/export/excel', [AdminEventController::class, 'exportPeserta'])->defaults('format', 'excel')->name('event.peserta.excel');
-    Route::get('/event/{event}/peserta/export/pdf', [AdminEventController::class, 'exportPeserta'])->defaults('format', 'pdf')->name('event.peserta.pdf');
-    Route::get('/checkin/{kode_tiket}', [AdminEventController::class, 'checkin'])->name('checkin');
+    Route::controller(AdminEventController::class)->group(function () {
+        Route::patch('/event/{event}/peserta/{registration}', 'updateAttendance')->name('event.peserta.status');
+        Route::get('/event/{event}/peserta/export/excel', 'exportPeserta')->defaults('format', 'excel')->name('event.peserta.excel');
+        Route::get('/event/{event}/peserta/export/pdf', 'exportPeserta')->defaults('format', 'pdf')->name('event.peserta.pdf');
+        Route::get('/checkin/{kode_tiket}', 'checkin')->name('checkin');
+    });
 
-    Route::get('/testimoni', [AdminTestimonialController::class, 'index'])->name('testimoni.index');
-    Route::patch('/testimoni/{testimonial}', [AdminTestimonialController::class, 'update'])->name('testimoni.update');
+    // //testimoni
+    Route::controller(AdminTestimonialController::class)->group(function () {
+        Route::get('/testimoni', 'index')->name('testimoni.index');
+        Route::patch('/testimoni/{testimonial}', 'update')->name('testimoni.update');
+    });
 
+    // //lowongan
     Route::resource('/lowongan', AdminJobController::class)->except(['show']);
 });
