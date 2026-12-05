@@ -64,6 +64,14 @@ class AlumniProfileSeeder extends Seeder
             'Tahun lulus tidak sesuai arsip buku induk angkatan, silakan perbarui.',
         ];
 
+        //alumni berprestasi
+        $prestasiMap = [
+            0 => 'Juara 1 LKS Web Technologies Tingkat Provinsi Jawa Barat',
+            1 => 'Peraih Penghargaan Desain Kemasan UMKM Terbaik 2024',
+            4 => 'Finalis Wirausaha Muda Kuliner Nusantara 2023',
+            7 => 'Best Backend Engineer Award & Pembicara Seminar Alumni',
+        ];
+
         foreach ($alumniUsers as $index => $user) {
             $detail = $profilList[$index] ?? $profilList[0];
             $jurusanId = $jurusanMap[$detail['jurusan']] ?? $jurusanMap->first();
@@ -98,6 +106,8 @@ class AlumniProfileSeeder extends Seeder
                     'status_verifikasi' => $statusVerifikasi,
                     'catatan_verifikasi' => $catatan,
                     'verified_at' => $verifiedAt,
+                    'is_berprestasi' => isset($prestasiMap[$index]), //alumni berprestasi
+                    'prestasi' => $prestasiMap[$index] ?? null, //alumni berprestasi
                 ]
             );
 

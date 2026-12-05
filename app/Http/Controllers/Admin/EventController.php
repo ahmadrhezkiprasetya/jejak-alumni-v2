@@ -13,25 +13,57 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Maatwebsite\Excel\Facades\Excel;
+use Yajra\DataTables\Facades\DataTables; //yajra
 
-// ==================== //admin //event //search ====================
+// ==================== //admin //event //yajra ====================
 class EventController extends Controller
 {
     public function index(Request $request)
     {
-        $cari = trim((string) $request->query('cari', ''));
         $waktu = in_array($request->query('waktu'), ['semua', 'mendatang', 'selesai'], true) ? $request->query('waktu') : 'semua';
-        $urut = in_array($request->query('urut'), ['tanggal_mulai', 'judul', 'created_at'], true) ? $request->query('urut') : 'tanggal_mulai';
-        $arah = $request->query('arah') === 'asc' ? 'asc' : 'desc';
 
-        $events = Event::withCount('activeRegistrations')
-            ->cari($cari)
-            ->waktu($waktu)
-            ->orderBy($urut, $arah)
-            ->paginate(10)
-            ->withQueryString();
+        if ($request->ajax()) {
+            $query = Event::withCount('activeRegistrations')
+                ->select('events.*')
+                ->waktu($waktu);
 
-        return view('admin.event.index', compact('events', 'cari', 'waktu', 'urut', 'arah'));
+            return DataTables::eloquent($query)
+                ->addColumn('event_info', function (Event $event) {
+                    return '<a href="'.e(route('admin.event.show', $event)).'" class="font-bold text-[var(--nm-text)] hover:text-[var(--nm-primary)] transition-colors">'.e($event->judul).'</a>'
+                        .'<div class="text-xs text-[var(--nm-text-muted)]">'.e($event->lokasi).'</div>';
+                })
+                ->filterColumn('event_info', function ($q, $keyword) {
+                    $q->where(fn ($sub) => $sub->where('judul', 'like', "%{$keyword}%")->orWhere('lokasi', 'like', "%{$keyword}%"));
+                })
+                ->orderColumn('event_info', fn ($q, $order) => $q->orderBy('judul', $order))
+                ->addColumn('jadwal', function (Event $event) {
+                    $status = $event->tanggal_mulai->isPast() ? 'Selesai' : 'Mendatang';
+
+                    return '<div class="font-mono text-xs text-[var(--nm-text)]">'.e($event->tanggal_mulai->translatedFormat('d M Y, H:i')).'</div>'
+                        .'<span class="text-xs text-[var(--nm-text-muted)]">'.$status.'</span>';
+                })
+                ->orderColumn('jadwal', fn ($q, $order) => $q->orderBy('tanggal_mulai', $order))
+                ->addColumn('peserta_kuota', fn (Event $event) => '<span class="font-mono text-xs font-semibold text-[var(--nm-text)]">'.$event->active_registrations_count.' / '.($event->kuota ?? 'Tanpa batas').'</span>')
+                ->orderColumn('peserta_kuota', fn ($q, $order) => $q->orderBy('active_registrations_count', $order))
+                ->addColumn('aksi', function (Event $event) {
+                    $showUrl = e(route('admin.event.show', $event));
+                    $editUrl = e(route('admin.event.edit', $event));
+                    $deletePayload = e(json_encode([
+                        'action' => route('admin.event.destroy', $event),
+                        'label' => 'event '.$event->judul,
+                    ], JSON_HEX_APOS | JSON_HEX_QUOT));
+
+                    return '<div class="flex flex-wrap items-center gap-2">'
+                        .'<a href="'.$showUrl.'" class="nm-btn min-h-[34px] px-3 py-1 text-xs nm-btn-success">Peserta</a>'
+                        .'<a href="'.$editUrl.'" class="nm-btn min-h-[34px] px-3 py-1 text-xs nm-btn-secondary">Edit</a>'
+                        .'<button type="button" onclick="window.dispatchEvent(new CustomEvent(\'open-delete-modal\', { detail: '.$deletePayload.' }))" class="nm-btn min-h-[34px] px-3 py-1 text-xs nm-btn-danger">Hapus</button>'
+                        .'</div>';
+                })
+                ->rawColumns(['event_info', 'jadwal', 'peserta_kuota', 'aksi'])
+                ->toJson();
+        }
+
+        return view('admin.event.index', compact('waktu'));
     }
 
     public function create()

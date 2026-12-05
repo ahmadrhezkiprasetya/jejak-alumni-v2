@@ -65,8 +65,14 @@ Route::middleware(['auth', 'role:alumni', 'alumni.verified'])->group(function ()
         Route::post('/testimoni/buat', 'store')->name('testimonials.store');
     });
 
+    //lowongan //rekomendasi kerja
     Route::controller(JobController::class)->group(function () {
         Route::get('/lowongan', 'index')->name('jobs.index');
+        Route::get('/lowongan/buat', 'create')->name('jobs.create');
+        Route::post('/lowongan', 'store')->name('jobs.store');
+        Route::get('/lowongan/{job}/edit', 'edit')->name('jobs.edit');
+        Route::match(['put', 'patch'], '/lowongan/{job}', 'update')->name('jobs.update');
+        Route::delete('/lowongan/{job}', 'destroy')->name('jobs.destroy');
         Route::get('/lowongan/{job}', 'show')->name('jobs.show');
     });
 });
@@ -88,6 +94,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
         Route::post('/verifikasi/{profile}/setuju', 'approve')->name('verifikasi.approve');
         Route::post('/verifikasi/{profile}/tolak', 'reject')->name('verifikasi.reject');
         Route::get('/alumni', 'index')->name('alumni.index');
+        Route::patch('/alumni/{profile}/prestasi', 'updatePrestasi')->name('alumni.prestasi'); //alumni berprestasi
         Route::get('/alumni/export/excel', 'exportExcel')->name('alumni.export.excel');
         Route::get('/alumni/export/pdf', 'exportPdf')->name('alumni.export.pdf');
     });

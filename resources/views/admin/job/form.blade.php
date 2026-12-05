@@ -64,13 +64,24 @@
                         />
                     </div>
 
-                    <x-input
-                        name="link_lamaran"
-                        type="url"
-                        label="Tautan Pendaftaran / Lamaran (opsional)"
-                        :value="$job?->link_lamaran"
-                        placeholder="https://karir.perusahaan.id/posisi"
-                    />
+                    {{-- //no telp --}}
+                    <div class="grid sm:grid-cols-2 gap-4">
+                        <x-input
+                            name="no_telp"
+                            label="Nomor Telepon / WhatsApp Kontak"
+                            :value="$job?->no_telp"
+                            placeholder="contoh: 081234567890"
+                            maxlength="20"
+                            required
+                        />
+                        <x-input
+                            name="link_lamaran"
+                            type="url"
+                            label="Tautan Pendaftaran / Lamaran (opsional)"
+                            :value="$job?->link_lamaran"
+                            placeholder="https://karir.perusahaan.id/posisi"
+                        />
+                    </div>
 
                     <x-input
                         name="deskripsi"

@@ -12,46 +12,136 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Facades\Excel;
+use Yajra\DataTables\Facades\DataTables; //yajra
 
 class AlumniController extends Controller
 {
-    // ==================== //admin //search //export ====================
+    // ==================== //admin //yajra //search //export ====================
     public function index(Request $request)
     {
-        $cari = trim((string) $request->query('cari', ''));
+        if ($request->ajax()) {
+            $query = $this->filteredQuery($request)->select('alumni_profiles.*');
+
+            return DataTables::eloquent($query)
+                ->addColumn('nama_akun', function (AlumniProfile $profile) {
+                    $name = e($profile->user?->name ?? '-');
+                    $username = e($profile->user?->username ?? '-');
+                    $badge = $profile->is_berprestasi
+                        ? ' <span class="nm-badge nm-badge-warning ml-1">Berprestasi</span>'
+                        : '';
+
+                    return '<div class="font-bold text-[var(--nm-text)]">'.$name.$badge.'</div>'
+                        .'<div class="font-mono text-xs text-[var(--nm-text-muted)]">@'.$username.'</div>';
+                })
+                ->filterColumn('nama_akun', function ($q, $keyword) {
+                    $q->whereHas('user', fn ($u) => $u->where('name', 'like', "%{$keyword}%")
+                        ->orWhere('username', 'like', "%{$keyword}%"));
+                })
+                ->orderColumn('nama_akun', function ($q, $order) {
+                    $q->orderBy(User::select('name')->whereColumn('users.id', 'alumni_profiles.user_id'), $order);
+                })
+                ->addColumn('jurusan_badge', function (AlumniProfile $profile) {
+                    $warna = e($profile->jurusan?->warnaKelas() ?? 'bg-lemon text-ink');
+                    $kode = e($profile->jurusan?->kode ?? '-');
+
+                    return '<span class="nm-badge '.$warna.'">'.$kode.'</span>';
+                })
+                ->filterColumn('jurusan_badge', function ($q, $keyword) {
+                    $q->whereHas('jurusan', fn ($j) => $j->where('kode', 'like', "%{$keyword}%")
+                        ->orWhere('nama', 'like', "%{$keyword}%"));
+                })
+                ->editColumn('angkatan', fn (AlumniProfile $profile) => '<span class="font-mono text-[var(--nm-text)]">'.e((string) $profile->angkatan).'</span>')
+                ->addColumn('status_karier', function (AlumniProfile $profile) {
+                    $tone = match ($profile->status_saat_ini) {
+                        'Bekerja' => 'nm-badge-success',
+                        'Wirausaha' => 'nm-badge-warning',
+                        'Kuliah' => 'nm-badge-primary',
+                        'Belum Bekerja' => 'nm-badge-danger',
+                        default => 'nm-badge-neutral',
+                    };
+
+                    return '<span class="nm-badge '.$tone.'">'.e($profile->status_saat_ini).'</span>';
+                })
+                ->filterColumn('status_karier', fn ($q, $keyword) => $q->where('status_saat_ini', 'like', "%{$keyword}%"))
+                ->orderColumn('status_karier', fn ($q, $order) => $q->orderBy('status_saat_ini', $order))
+                ->addColumn('instansi_kota', function (AlumniProfile $profile) {
+                    $instansi = e($profile->nama_instansi ?? '-');
+                    $kota = e($profile->kota ?? '-');
+
+                    return '<div class="font-semibold text-[var(--nm-text)]">'.$instansi.'</div>'
+                        .'<div class="text-xs text-[var(--nm-text-muted)]">'.$kota.'</div>';
+                })
+                ->filterColumn('instansi_kota', function ($q, $keyword) {
+                    $q->where(fn ($sub) => $sub->where('nama_instansi', 'like', "%{$keyword}%")->orWhere('kota', 'like', "%{$keyword}%"));
+                })
+                ->addColumn('verifikasi_badge', function (AlumniProfile $profile) {
+                    $tone = match ($profile->status_verifikasi) {
+                        'verified' => 'nm-badge-success',
+                        'pending' => 'nm-badge-warning',
+                        'rejected' => 'nm-badge-danger',
+                        default => 'nm-badge-neutral',
+                    };
+                    $label = match ($profile->status_verifikasi) {
+                        'verified' => 'VERIFIED',
+                        'pending' => 'PENDING',
+                        'rejected' => 'DITOLAK',
+                        default => strtoupper((string) $profile->status_verifikasi),
+                    };
+
+                    return '<span class="nm-badge '.$tone.'">'.$label.'</span>';
+                })
+                ->orderColumn('verifikasi_badge', fn ($q, $order) => $q->orderBy('status_verifikasi', $order))
+                ->addColumn('aksi', function (AlumniProfile $profile) {
+                    $detailUrl = e(route('directory.show', $profile));
+                    $payload = e(json_encode([
+                        'action' => route('admin.alumni.prestasi', $profile),
+                        'name' => $profile->user?->name ?? '',
+                        'is_berprestasi' => (bool) $profile->is_berprestasi,
+                        'prestasi' => $profile->prestasi ?? '',
+                    ], JSON_HEX_APOS | JSON_HEX_QUOT));
+
+                    return '<div class="flex flex-wrap items-center gap-2">'
+                        .'<a href="'.$detailUrl.'" class="nm-btn min-h-[34px] px-3 py-1 text-xs nm-btn-secondary">Detail</a>'
+                        .'<button type="button" onclick="window.dispatchEvent(new CustomEvent(\'open-prestasi-modal\', { detail: '.$payload.' }))" class="nm-btn min-h-[34px] px-3 py-1 text-xs nm-btn-warning">Prestasi</button>'
+                        .'</div>';
+                })
+                ->rawColumns(['nama_akun', 'jurusan_badge', 'angkatan', 'status_karier', 'instansi_kota', 'verifikasi_badge', 'aksi'])
+                ->toJson();
+        }
+
+        $totalAlumni = AlumniProfile::count();
+        $jurusans = Jurusan::orderBy('kode')->get();
+        $angkatanList = AlumniProfile::distinct()->orderByDesc('angkatan')->pluck('angkatan');
         $angkatan = $request->query('angkatan');
         $jurusanId = $request->query('jurusan_id');
         $statusVerifikasi = $request->query('status_verifikasi');
-        $statusSaatIni = $request->query('status_saat_ini');
-        $urut = in_array($request->query('urut'), ['nama', 'angkatan', 'status_verifikasi', 'terbaru'], true)
-            ? $request->query('urut')
-            : 'terbaru';
-        $arah = $request->query('arah') === 'asc' ? 'asc' : 'desc';
-
-        $profiles = $this->filteredQuery($request)
-            ->when(
-                $urut === 'nama',
-                fn ($q) => $q->orderBy(User::select('name')->whereColumn('users.id', 'alumni_profiles.user_id'), $arah),
-                fn ($q) => $q->orderBy($urut === 'terbaru' ? 'created_at' : $urut, $arah)
-            )
-            ->paginate(15)
-            ->withQueryString();
-
-        $jurusans = Jurusan::orderBy('kode')->get();
-        $angkatanList = AlumniProfile::distinct()->orderByDesc('angkatan')->pluck('angkatan');
 
         return view('admin.alumni.index', compact(
-            'profiles',
+            'totalAlumni',
             'jurusans',
             'angkatanList',
-            'cari',
             'angkatan',
             'jurusanId',
-            'statusVerifikasi',
-            'statusSaatIni',
-            'urut',
-            'arah'
+            'statusVerifikasi'
         ));
+    }
+
+    //alumni berprestasi
+    public function updatePrestasi(Request $request, AlumniProfile $profile)
+    {
+        $validated = $request->validate([
+            'is_berprestasi' => ['nullable', 'boolean'],
+            'prestasi' => ['nullable', 'string', 'max:255'],
+        ], [
+            'prestasi.max' => 'Keterangan prestasi maksimal 255 karakter.',
+        ]);
+
+        $profile->update([
+            'is_berprestasi' => $request->boolean('is_berprestasi'),
+            'prestasi' => $validated['prestasi'] ?: null,
+        ]);
+
+        return back()->with('success', 'Status prestasi '.$profile->user->name.' berhasil diperbarui.');
     }
 
     public function exportExcel(Request $request)

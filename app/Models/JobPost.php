@@ -15,6 +15,7 @@ class JobPost extends Model
         'lokasi',
         'tipe',
         'deskripsi',
+        'no_telp', //no telp
         'link_lamaran',
         'deadline',
         'is_active',

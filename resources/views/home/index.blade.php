@@ -106,6 +106,59 @@
             </div>
         </section>
 
+        {{-- //alumni berprestasi --}}
+        @if ($alumniBerprestasi->isNotEmpty())
+            <section id="alumni-berprestasi" class="space-y-5">
+                <div class="flex flex-wrap items-end justify-between gap-3">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wide text-[var(--nm-warning)]">Kebanggaan Sekolah</p>
+                        <h2 class="font-display text-2xl font-bold text-[var(--nm-text)] mt-0.5">Alumni Berprestasi</h2>
+                    </div>
+                    <x-button :href="auth()->check() && auth()->user()->alumniProfile?->status_verifikasi === 'verified' ? route('directory.index') : route('login')" variant="outline" size="sm">
+                        <span>Jelajahi Direktori</span>
+                        <x-icon name="arrow-right" class="w-4 h-4" />
+                    </x-button>
+                </div>
+
+                <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" data-reveal-group>
+                    @foreach ($alumniBerprestasi as $alum)
+                        <div class="nm-card p-4 space-y-3 border-amber-200 hover:border-amber-400 transition-colors" data-reveal>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="nm-badge nm-badge-warning">
+                                    <x-icon name="award" class="w-3.5 h-3.5" />
+                                    <span>Berprestasi</span>
+                                </span>
+                                <span class="text-xs font-medium text-[var(--nm-text-muted)]">{{ $alum->angkatan }}</span>
+                            </div>
+
+                            <div class="flex items-center gap-3">
+                                @if ($alum->foto)
+                                    <img src="{{ asset('storage/' . $alum->foto) }}" alt="Foto {{ $alum->user->name }}" class="h-11 w-11 shrink-0 rounded-full object-cover border border-slate-200">
+                                @else
+                                    <x-avatar :name="$alum->user->name" :color="$alum->jurusan?->warna() ?? 'lemon'" size="md" class="shrink-0" />
+                                @endif
+                                <div class="min-w-0">
+                                    <p class="font-semibold text-sm text-[var(--nm-text)] truncate">{{ $alum->user->name }}</p>
+                                    <p class="text-xs text-[var(--nm-text-muted)] truncate">{{ $alum->nama_instansi ?? $alum->status_saat_ini }}</p>
+                                </div>
+                            </div>
+
+                            @if ($alum->prestasi)
+                                <p class="text-xs text-[var(--nm-text-soft)] leading-relaxed bg-amber-50/70 border border-amber-100 rounded-lg px-3 py-2">
+                                    {{ $alum->prestasi }}
+                                </p>
+                            @endif
+
+                            <div class="flex items-center justify-between text-xs pt-2 border-t border-slate-100">
+                                <span class="nm-badge {{ $alum->jurusan?->warnaKelas() ?? 'bg-lemon text-ink' }}">{{ $alum->jurusan?->kode }}</span>
+                                <span class="text-[var(--nm-text-muted)] font-medium">{{ $alum->status_saat_ini }}</span>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </section>
+        @endif
+
         {{-- daftar alumni terbaru --}}
         <section id="jejak-alumni" class="space-y-5">
             <div class="flex flex-wrap items-end justify-between gap-3">

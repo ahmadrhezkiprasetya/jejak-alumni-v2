@@ -1,72 +1,92 @@
-{{-- //admin //search //datatable //export --}}
+{{-- //admin //yajra //alumni berprestasi //export --}}
 @extends('layouts.admin')
 
 @section('title', 'Data Alumni')
 @section('page_title', 'Database Alumni Sekolah')
 
 @section('content')
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <p class="text-sm text-[var(--nm-text-soft)]">
-            Menampilkan <strong class="text-[var(--nm-text)]">{{ $profiles->total() }}</strong> alumni SMK Wikrama Bogor sesuai filter aktif.
-        </p>
-        <div class="flex flex-wrap items-center gap-2.5">
-            <x-button :href="route('admin.alumni.export.excel', request()->query())" variant="mint" size="sm">
-                <x-icon name="file-spreadsheet" class="w-4 h-4" />
-                <span>Export Excel</span>
-            </x-button>
-            <x-button :href="route('admin.alumni.export.pdf', request()->query())" variant="lemon" size="sm">
-                <x-icon name="file-text" class="w-4 h-4" />
-                <span>Export PDF</span>
-            </x-button>
+    <div
+        x-data="{
+            prestasiModal: false,
+            prestasiAction: '',
+            prestasiName: '',
+            isBerprestasi: false,
+            prestasiText: '',
+            exportExcelBase: '{{ route('admin.alumni.export.excel') }}',
+            exportPdfBase: '{{ route('admin.alumni.export.pdf') }}',
+            jurusanId: '{{ $jurusanId ?? '' }}',
+            angkatan: '{{ $angkatan ?? '' }}',
+            statusVerifikasi: '{{ $statusVerifikasi ?? '' }}',
+            exportUrl(base) {
+                const params = new URLSearchParams();
+                if (this.jurusanId) params.set('jurusan_id', this.jurusanId);
+                if (this.angkatan) params.set('angkatan', this.angkatan);
+                if (this.statusVerifikasi) params.set('status_verifikasi', this.statusVerifikasi);
+                const q = params.toString();
+                return q ? base + '?' + q : base;
+            }
+        }"
+        @open-prestasi-modal.window="prestasiModal = true; prestasiAction = $event.detail.action; prestasiName = $event.detail.name; isBerprestasi = Boolean($event.detail.is_berprestasi); prestasiText = $event.detail.prestasi || ''"
+        class="space-y-6"
+    >
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <p class="text-sm text-[var(--nm-text-soft)]">
+                Total <strong class="text-[var(--nm-text)]">{{ $totalAlumni }}</strong> alumni {{ config('app.school_name') }} tercatat di database.
+            </p>
+            <div class="flex flex-wrap items-center gap-2.5">
+                <a :href="exportUrl(exportExcelBase)" class="nm-btn min-h-[38px] px-4 py-1.5 text-xs sm:text-sm nm-btn-success">
+                    <x-icon name="file-spreadsheet" class="w-4 h-4" />
+                    <span>Export Excel</span>
+                </a>
+                <a :href="exportUrl(exportPdfBase)" class="nm-btn min-h-[38px] px-4 py-1.5 text-xs sm:text-sm nm-btn-warning">
+                    <x-icon name="file-text" class="w-4 h-4" />
+                    <span>Export PDF</span>
+                </a>
+            </div>
         </div>
-    </div>
 
-    <div class="nm-card p-5">
-        <form method="GET" action="{{ route('admin.alumni.index') }}" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-7 items-end">
-            <div class="sm:col-span-2">
-                <x-input name="cari" label="Cari Nama / Instansi / Kota" :value="$cari" placeholder="contoh: Rizky, Telkom..." />
-            </div>
-
-            <x-select name="jurusan_id" label="Jurusan" :selected="$jurusanId" placeholder="Semua">
-                @foreach ($jurusans as $jurusan)
-                    <option value="{{ $jurusan->id }}" @selected((string) $jurusanId === (string) $jurusan->id)>{{ $jurusan->kode }}</option>
-                @endforeach
-            </x-select>
-
-            <x-select name="angkatan" label="Angkatan" :selected="$angkatan" placeholder="Semua">
-                @foreach ($angkatanList as $thn)
-                    <option value="{{ $thn }}" @selected((string) $angkatan === (string) $thn)>{{ $thn }}</option>
-                @endforeach
-            </x-select>
-
-            <x-select name="status_verifikasi" label="Verifikasi" :selected="$statusVerifikasi" placeholder="Semua">
-                <option value="verified" @selected($statusVerifikasi === 'verified')>VERIFIED</option>
-                <option value="pending" @selected($statusVerifikasi === 'pending')>PENDING</option>
-                <option value="rejected" @selected($statusVerifikasi === 'rejected')>DITOLAK</option>
-            </x-select>
-
-            <x-select name="urut" label="Urutkan" :selected="$urut" :placeholder="null">
-                <option value="terbaru" @selected($urut === 'terbaru')>Terbaru</option>
-                <option value="nama" @selected($urut === 'nama')>Nama</option>
-                <option value="angkatan" @selected($urut === 'angkatan')>Angkatan</option>
-                <option value="status_verifikasi" @selected($urut === 'status_verifikasi')>Verifikasi</option>
-            </x-select>
-
-            <div class="flex gap-2">
-                <x-select name="arah" label="Arah" :selected="$arah" :placeholder="null" class="flex-1">
-                    <option value="desc" @selected($arah === 'desc')>Turun</option>
-                    <option value="asc" @selected($arah === 'asc')>Naik</option>
+        <div class="nm-card p-5">
+            <form id="filter-alumni" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 items-end">
+                <x-select name="jurusan_id" label="Jurusan" :selected="$jurusanId" placeholder="Semua" x-model="jurusanId">
+                    @foreach ($jurusans as $jurusan)
+                        <option value="{{ $jurusan->id }}">{{ $jurusan->kode }}</option>
+                    @endforeach
                 </x-select>
-                <x-button type="submit" variant="tomato" class="self-end">Filter</x-button>
-            </div>
-        </form>
-    </div>
 
-    @if ($profiles->isEmpty())
-        <x-empty-state title="Data alumni tidak ditemukan" description="Ubah filter pencarian untuk menampilkan data." icon="users" actionLabel="Reset Filter" :actionHref="route('admin.alumni.index')" />
-    @else
+                <x-select name="angkatan" label="Angkatan" :selected="$angkatan" placeholder="Semua" x-model="angkatan">
+                    @foreach ($angkatanList as $thn)
+                        <option value="{{ $thn }}">{{ $thn }}</option>
+                    @endforeach
+                </x-select>
+
+                <x-select name="status_verifikasi" label="Verifikasi" :selected="$statusVerifikasi" placeholder="Semua" x-model="statusVerifikasi">
+                    <option value="verified">VERIFIED</option>
+                    <option value="pending">PENDING</option>
+                    <option value="rejected">DITOLAK</option>
+                </x-select>
+
+                <div class="flex gap-2">
+                    <x-button type="submit" variant="tomato" class="flex-1">Terapkan</x-button>
+                    <x-button type="button" variant="outline" @click="jurusanId = ''; angkatan = ''; statusVerifikasi = ''; $nextTick(() => document.getElementById('filter-alumni').dispatchEvent(new Event('submit')))">Reset</x-button>
+                </div>
+            </form>
+        </div>
+
         <div class="nm-card overflow-x-auto">
-            <table data-datatable data-datatable-paginate="false" class="w-full text-sm">
+            <table
+                data-yajra-url="{{ route('admin.alumni.index') }}"
+                data-filter-form="#filter-alumni"
+                data-yajra-columns='[
+                    {"data":"nama_akun","name":"nama_akun"},
+                    {"data":"jurusan_badge","name":"jurusan_badge","orderable":false},
+                    {"data":"angkatan","name":"angkatan"},
+                    {"data":"status_karier","name":"status_karier"},
+                    {"data":"instansi_kota","name":"instansi_kota","orderable":false},
+                    {"data":"verifikasi_badge","name":"verifikasi_badge","searchable":false},
+                    {"data":"aksi","name":"aksi","orderable":false,"searchable":false}
+                ]'
+                class="w-full text-sm"
+            >
                 <thead>
                     <tr>
                         <th>Nama &amp; Akun</th>
@@ -78,41 +98,41 @@
                         <th>Aksi</th>
                     </tr>
                 </thead>
-                <tbody>
-                    @foreach ($profiles as $profile)
-                        <tr>
-                            <td>
-                                <div class="font-bold text-[var(--nm-text)]">{{ $profile->user->name }}</div>
-                                <div class="font-mono text-xs text-[var(--nm-text-muted)]">{{ '@' . $profile->user->username }}</div>
-                            </td>
-                            <td>
-                                <span class="nm-badge {{ $profile->jurusan?->warnaKelas() ?? 'bg-lemon text-ink' }}">
-                                    {{ $profile->jurusan?->kode }}
-                                </span>
-                            </td>
-                            <td class="font-mono text-[var(--nm-text)]">{{ $profile->angkatan }}</td>
-                            <td>
-                                <x-badge :status="$profile->status_saat_ini">{{ $profile->status_saat_ini }}</x-badge>
-                            </td>
-                            <td>
-                                <div class="font-semibold text-[var(--nm-text)]">{{ $profile->nama_instansi ?? '-' }}</div>
-                                <div class="text-xs text-[var(--nm-text-muted)]">{{ $profile->kota ?? '-' }}</div>
-                            </td>
-                            <td>
-                                <x-badge :status="$profile->status_verifikasi" />
-                            </td>
-                            <td>
-                                <x-button :href="route('directory.show', $profile)" variant="outline" size="sm" title="Lihat profil lengkap">
-                                    <x-icon name="eye" class="w-3.5 h-3.5" />
-                                    <span>Detail</span>
-                                </x-button>
-                            </td>
-                        </tr>
-                    @endforeach
-                </tbody>
             </table>
         </div>
 
-        <div>{{ $profiles->links() }}</div>
-    @endif
+        {{-- //alumni berprestasi modal atur prestasi --}}
+        <div x-show="prestasiModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4" role="dialog" aria-modal="true">
+            <div class="w-full max-w-md nm-card-lg p-6 space-y-4">
+                <h3 class="font-display text-xl font-bold text-[var(--nm-text)]">Prestasi: <span x-text="prestasiName"></span></h3>
+                <form method="POST" :action="prestasiAction" class="space-y-4">
+                    @csrf
+                    @method('PATCH')
+
+                    <label class="inline-flex items-center gap-2.5 text-sm font-medium text-[var(--nm-text)] cursor-pointer">
+                        <input type="checkbox" name="is_berprestasi" value="1" x-model="isBerprestasi" class="nm-checkbox">
+                        <span>Tampilkan sebagai Alumni Berprestasi di Beranda</span>
+                    </label>
+
+                    <div class="space-y-1.5">
+                        <label for="prestasi_text" class="block text-sm font-semibold text-[var(--nm-text)]">Judul / Keterangan Prestasi</label>
+                        <input
+                            id="prestasi_text"
+                            type="text"
+                            name="prestasi"
+                            x-model="prestasiText"
+                            maxlength="255"
+                            placeholder="contoh: Juara 1 LKS Nasional 2024"
+                            class="nm-input min-h-[44px]"
+                        >
+                    </div>
+
+                    <div class="flex justify-end gap-2 pt-1">
+                        <x-button type="button" variant="outline" size="sm" @click="prestasiModal = false">Batal</x-button>
+                        <x-button type="submit" variant="tomato" size="sm">Simpan Prestasi</x-button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
 @endsection

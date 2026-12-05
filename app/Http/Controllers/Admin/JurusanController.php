@@ -6,25 +6,40 @@ use App\Http\Controllers\Controller;
 use App\Models\Jurusan;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Yajra\DataTables\Facades\DataTables; //yajra
 
-// ==================== //admin //jurusan //search ====================
+// ==================== //admin //jurusan //yajra ====================
 class JurusanController extends Controller
 {
     public function index(Request $request)
     {
-        $cari = trim((string) $request->query('cari', ''));
-        $urut = in_array($request->query('urut'), ['kode', 'nama', 'created_at'], true) ? $request->query('urut') : 'kode';
-        $arah = $request->query('arah') === 'desc' ? 'desc' : 'asc';
+        if ($request->ajax()) {
+            $query = Jurusan::withCount('alumniProfiles')->select('jurusans.*');
 
-        $jurusans = Jurusan::withCount('alumniProfiles')
-            ->when($cari !== '', fn ($q) => $q->where(fn ($sub) => $sub
-                ->where('kode', 'like', "%{$cari}%")
-                ->orWhere('nama', 'like', "%{$cari}%")))
-            ->orderBy($urut, $arah)
-            ->paginate(15)
-            ->withQueryString();
+            return DataTables::eloquent($query)
+                ->addColumn('kode_badge', fn (Jurusan $jurusan) => '<span class="nm-badge font-mono font-bold '.e($jurusan->warnaKelas()).'">'.e($jurusan->kode).'</span>')
+                ->filterColumn('kode_badge', fn ($q, $keyword) => $q->where('kode', 'like', "%{$keyword}%"))
+                ->orderColumn('kode_badge', fn ($q, $order) => $q->orderBy('kode', $order))
+                ->editColumn('nama', fn (Jurusan $jurusan) => '<span class="font-bold text-[var(--nm-text)]">'.e($jurusan->nama).'</span>')
+                ->addColumn('jumlah_alumni', fn (Jurusan $jurusan) => '<span class="font-mono text-xs text-[var(--nm-text-soft)]">'.$jurusan->alumni_profiles_count.' alumni</span>')
+                ->orderColumn('jumlah_alumni', fn ($q, $order) => $q->orderBy('alumni_profiles_count', $order))
+                ->addColumn('aksi', function (Jurusan $jurusan) {
+                    $editUrl = e(route('admin.jurusan.edit', $jurusan));
+                    $deletePayload = e(json_encode([
+                        'action' => route('admin.jurusan.destroy', $jurusan),
+                        'label' => 'jurusan '.$jurusan->nama,
+                    ], JSON_HEX_APOS | JSON_HEX_QUOT));
 
-        return view('admin.jurusan.index', compact('jurusans', 'cari', 'urut', 'arah'));
+                    return '<div class="flex items-center gap-2">'
+                        .'<a href="'.$editUrl.'" class="nm-btn min-h-[34px] px-3 py-1 text-xs nm-btn-secondary">Edit</a>'
+                        .'<button type="button" onclick="window.dispatchEvent(new CustomEvent(\'open-delete-modal\', { detail: '.$deletePayload.' }))" class="nm-btn min-h-[34px] px-3 py-1 text-xs nm-btn-danger">Hapus</button>'
+                        .'</div>';
+                })
+                ->rawColumns(['kode_badge', 'nama', 'jumlah_alumni', 'aksi'])
+                ->toJson();
+        }
+
+        return view('admin.jurusan.index');
     }
 
     public function create()

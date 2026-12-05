@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+/* //x-cloak */
+[x-cloak] {
+    display: none !important;
+}
+
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 @source '../views/**/*.blade.php';
@@ -370,124 +375,85 @@
     }
 }
 
-/* tabel DataTables polos */
-.datatable-wrapper {
+/* //yajra tabel DataTables */
+div.dt-container {
     font-family: var(--nm-font);
     color: var(--nm-text-soft);
+    padding: 1rem 1.25rem;
 }
 
-.datatable-top,
-.datatable-bottom {
+div.dt-container .dt-layout-row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
-    padding: 0.85rem 1.25rem;
-    border-bottom: 1px solid var(--nm-border);
+    margin: 0 0 0.75rem 0;
 }
 
-.datatable-bottom {
-    border-bottom: 0;
-    border-top: 1px solid var(--nm-border);
+div.dt-container .dt-layout-row:last-child {
+    margin: 0.75rem 0 0 0;
 }
 
-.datatable-selector,
-.datatable-input {
+div.dt-container .dt-search input,
+div.dt-container .dt-length select {
     border: 1px solid var(--nm-border-strong);
     background-color: #ffffff;
     color: var(--nm-text);
-    padding: 0.45rem 0.8rem;
+    padding: 0.4rem 0.75rem;
     border-radius: 8px;
     font-size: 0.875rem;
-    min-height: 38px;
+    min-height: 36px;
 }
 
-.datatable-selector:focus,
-.datatable-input:focus {
+div.dt-container .dt-search input:focus,
+div.dt-container .dt-length select:focus {
     outline: none;
     border-color: var(--nm-primary);
 }
 
-.datatable-info {
+div.dt-container .dt-info {
     font-size: 0.75rem;
     color: var(--nm-text-muted);
 }
 
-.datatable-pagination-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    list-style: none;
-    margin: 0;
-    padding: 0;
-}
-
-.datatable-pagination-list-item-link {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 34px;
-    height: 34px;
-    padding: 0 0.7rem;
-    border: 1px solid var(--nm-border);
-    background-color: #ffffff;
-    color: var(--nm-text-soft);
+div.dt-container .dt-paging .dt-paging-button {
+    border-radius: 8px !important;
+    border: 1px solid var(--nm-border) !important;
+    background: #ffffff !important;
+    color: var(--nm-text-soft) !important;
     font-size: 0.8rem;
     font-weight: 600;
-    border-radius: 8px;
-    cursor: pointer;
+    margin: 0 2px;
 }
 
-.datatable-pagination-list-item.datatable-active .datatable-pagination-list-item-link {
-    background-color: var(--nm-primary);
-    border-color: var(--nm-primary);
-    color: #ffffff;
+div.dt-container .dt-paging .dt-paging-button.current,
+div.dt-container .dt-paging .dt-paging-button.current:hover {
+    background: var(--nm-primary) !important;
+    border-color: var(--nm-primary) !important;
+    color: #ffffff !important;
 }
 
-.datatable-pagination-list-item.datatable-disabled .datatable-pagination-list-item-link {
-    opacity: 0.45;
-    cursor: not-allowed;
-}
-
-.datatable-table {
-    width: 100%;
-    border-collapse: collapse;
-}
-
-.datatable-table thead th {
+table.dataTable thead th {
     background-color: #f8fafc;
     color: var(--nm-text-muted);
-    border-bottom: 1px solid var(--nm-border);
+    border-bottom: 1px solid var(--nm-border) !important;
     font-size: 0.75rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.04em;
     text-align: left;
-    padding: 0.85rem 1rem;
+    padding: 0.85rem 1rem !important;
 }
 
-.datatable-table tbody td {
-    padding: 0.85rem 1rem;
-    border-bottom: 1px solid var(--nm-border);
+table.dataTable tbody td {
+    padding: 0.85rem 1rem !important;
+    border-bottom: 1px solid var(--nm-border) !important;
     vertical-align: middle;
 }
 
-.datatable-table tbody tr:hover {
-    background-color: #f8fafc;
-}
-
-.datatable-sorter {
-    position: relative;
-    display: inline-block;
-    width: 100%;
-    padding-right: 1.25rem;
-    text-align: left;
-    background: transparent;
-    border: 0;
-    color: inherit;
-    font: inherit;
-    cursor: pointer;
+table.dataTable tbody tr:hover {
+    background-color: #f8fafc !important;
 }
 
 /* pagination bawaan Laravel */

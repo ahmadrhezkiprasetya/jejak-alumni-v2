@@ -23,6 +23,14 @@ class HomeController extends Controller
         $wirausaha = $statusCounts['Wirausaha'] ?? 0;
         $totalJurusan = Jurusan::count();
 
+        //alumni berprestasi
+        $alumniBerprestasi = AlumniProfile::with(['user', 'jurusan'])
+            ->verified()
+            ->berprestasi()
+            ->orderByDesc('verified_at')
+            ->take(4)
+            ->get();
+
         $featuredAlumni = AlumniProfile::with(['user', 'jurusan'])
             ->verified()
             ->orderByDesc('verified_at')
@@ -48,6 +56,7 @@ class HomeController extends Controller
             'kuliah',
             'wirausaha',
             'totalJurusan',
+            'alumniBerprestasi', //alumni berprestasi
             'featuredAlumni',
             'upcomingEvents',
             'testimonials'

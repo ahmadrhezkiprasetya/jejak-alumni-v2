@@ -39,6 +39,12 @@
                     <div class="flex flex-wrap items-center gap-2.5">
                         <x-sticker color="cream" rotate="0deg">Angkatan {{ $profile->angkatan }}</x-sticker>
                         <x-badge :status="$profile->status_saat_ini">{{ $profile->status_saat_ini }}</x-badge>
+                        @if ($profile->is_berprestasi)
+                            <x-sticker color="lemon" rotate="0deg">
+                                <x-icon name="award" class="w-3.5 h-3.5" />
+                                <span>Alumni Berprestasi</span>
+                            </x-sticker>
+                        @endif
                     </div>
                 </div>
             </div>
@@ -74,6 +80,13 @@
                             </div>
                         @endif
                     </dl>
+
+                    @if ($profile->prestasi)
+                        <div class="pt-3 border-t border-[#d7e0f2]">
+                            <p class="font-mono text-[11px] uppercase tracking-wider text-[var(--nm-warning)] mb-1">Prestasi</p>
+                            <p class="text-sm font-semibold text-[var(--nm-text)] leading-relaxed">{{ $profile->prestasi }}</p>
+                        </div>
+                    @endif
 
                     @if ($profile->bio)
                         <div class="pt-3 border-t border-[#d7e0f2]">

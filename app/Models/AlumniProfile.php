@@ -23,6 +23,8 @@ class AlumniProfile extends Model
         'status_verifikasi',
         'catatan_verifikasi',
         'verified_at',
+        'is_berprestasi', //alumni berprestasi
+        'prestasi', //alumni berprestasi
     ];
 
     protected function casts(): array
@@ -30,6 +32,7 @@ class AlumniProfile extends Model
         return [
             'angkatan' => 'integer',
             'verified_at' => 'datetime',
+            'is_berprestasi' => 'boolean', //alumni berprestasi
         ];
     }
 
@@ -37,6 +40,12 @@ class AlumniProfile extends Model
     public function scopeVerified(Builder $query): Builder
     {
         return $query->where('status_verifikasi', 'verified');
+    }
+
+    //alumni berprestasi
+    public function scopeBerprestasi(Builder $query): Builder
+    {
+        return $query->where('is_berprestasi', true);
     }
 
     public function scopeFilter(Builder $query, array $filters, bool $includeJabatan = false, bool $includeUsername = true): Builder

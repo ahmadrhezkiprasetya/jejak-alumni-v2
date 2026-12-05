@@ -120,8 +120,8 @@
         </div>
     </div>
 
-    {{-- modal konfirmasi hapus --}}
-    <div x-show="deleteModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4" role="dialog" aria-modal="true">
+    {{-- //x-cloak modal konfirmasi hapus --}}
+    <div x-show="deleteModal" x-cloak @keydown.escape.window="deleteModal = false" @click.self="deleteModal = false" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4" role="dialog" aria-modal="true">
         <div class="w-full max-w-md nm-card-lg p-6 space-y-5">
             <div class="flex items-start gap-4">
                 <div class="nm-icon-box h-12 w-12 shrink-0 rounded-full bg-[#fde3e7] text-[var(--nm-danger)]">

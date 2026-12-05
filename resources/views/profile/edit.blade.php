@@ -107,6 +107,9 @@
 
                     <x-input name="bio" type="textarea" label="Bio Singkat" :value="$profile->bio" rows="3" />
 
+                    {{-- //alumni berprestasi --}}
+                    <x-input name="prestasi" label="Prestasi / Pencapaian (opsional)" :value="$profile->prestasi" placeholder="contoh: Juara 1 LKS Tingkat Provinsi" maxlength="255" />
+
                     <div class="space-y-1.5">
                         <label for="foto" class="block text-sm font-semibold text-[var(--nm-text)]">Foto Polaroid (JPG/PNG, maks. 2 MB)</label>
                         <input

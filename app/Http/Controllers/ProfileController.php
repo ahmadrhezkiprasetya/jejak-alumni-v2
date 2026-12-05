@@ -64,6 +64,7 @@ class ProfileController extends Controller
                 'no_hp' => $validated['no_hp'] ?? null,
                 'kota' => $validated['kota'] ?? null,
                 'bio' => $validated['bio'] ?? null,
+                'prestasi' => $validated['prestasi'] ?? null, //alumni berprestasi
                 'linkedin_url' => $validated['linkedin_url'] ?? null,
                 'foto' => $fotoPath,
                 'status_verifikasi' => $resetPending ? 'pending' : $profile->status_verifikasi,
@@ -102,6 +103,7 @@ class ProfileController extends Controller
             'no_hp' => ['nullable', 'regex:/^[0-9]{9,15}$/'],
             'kota' => ['nullable', 'string', 'max:100'],
             'bio' => ['nullable', 'string', 'max:1000'],
+            'prestasi' => ['nullable', 'string', 'max:255'], //alumni berprestasi
             'linkedin_url' => ['nullable', 'url', 'max:255'],
             'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
         ], [

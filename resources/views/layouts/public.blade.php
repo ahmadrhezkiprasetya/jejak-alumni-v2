@@ -20,6 +20,7 @@
             <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-[var(--nm-text-soft)]" aria-label="Navigasi publik">
                 <a href="{{ route('home') }}#statistik" class="hover:text-[var(--nm-text)] transition-colors">Statistik</a>
                 <a href="{{ route('home') }}#cara-kerja" class="hover:text-[var(--nm-text)] transition-colors">Alur</a>
+                <a href="{{ route('home') }}#alumni-berprestasi" class="hover:text-[var(--nm-text)] transition-colors">Berprestasi</a>
                 <a href="{{ route('home') }}#jejak-alumni" class="hover:text-[var(--nm-text)] transition-colors">Alumni</a>
                 <a href="{{ route('home') }}#event" class="hover:text-[var(--nm-text)] transition-colors">Event</a>
                 <a href="{{ route('home') }}#testimoni" class="hover:text-[var(--nm-text)] transition-colors">Testimoni</a>
@@ -56,6 +57,7 @@
             <nav class="flex flex-col space-y-1 text-sm font-medium" aria-label="Navigasi mobile">
                 <a href="{{ route('home') }}#statistik" @click="mobileOpen = false" class="rounded-lg px-3 py-2 text-[var(--nm-text-soft)] hover:bg-slate-50 hover:text-[var(--nm-text)]">Statistik</a>
                 <a href="{{ route('home') }}#cara-kerja" @click="mobileOpen = false" class="rounded-lg px-3 py-2 text-[var(--nm-text-soft)] hover:bg-slate-50 hover:text-[var(--nm-text)]">Alur</a>
+                <a href="{{ route('home') }}#alumni-berprestasi" @click="mobileOpen = false" class="rounded-lg px-3 py-2 text-[var(--nm-text-soft)] hover:bg-slate-50 hover:text-[var(--nm-text)]">Berprestasi</a>
                 <a href="{{ route('home') }}#jejak-alumni" @click="mobileOpen = false" class="rounded-lg px-3 py-2 text-[var(--nm-text-soft)] hover:bg-slate-50 hover:text-[var(--nm-text)]">Alumni</a>
                 <a href="{{ route('home') }}#event" @click="mobileOpen = false" class="rounded-lg px-3 py-2 text-[var(--nm-text-soft)] hover:bg-slate-50 hover:text-[var(--nm-text)]">Event</a>
                 <a href="{{ route('home') }}#testimoni" @click="mobileOpen = false" class="rounded-lg px-3 py-2 text-[var(--nm-text-soft)] hover:bg-slate-50 hover:text-[var(--nm-text)]">Testimoni</a>
